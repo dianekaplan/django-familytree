@@ -317,3 +317,5 @@ class TestTurboFramePartial(TestCase):
         self.assertEqual(response.status_code, 200)
         content = response.content.decode("utf-8")
         self.assertEqual(content.count('<turbo-frame id="image-frame">'), 1)
+        self.assertIn("turbo.es2017-umd.min.js", content)
+        self.assertNotIn("turbo-django.js", content)
