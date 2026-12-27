@@ -244,4 +244,13 @@ class TestTurboFramePartial(TestCase):
         response = self.client.get(url, HTTP_TURBO_FRAME="image-frame")
         self.assertEqual(response.status_code, 200)
         # Should render the partial template, not the full page
-        self.assertIn('<turbo-frame id="image-frame">', response.content.decode("utf-8"))
+        content = response.content.decode("utf-8")
+        self.assertIn('<turbo-frame id="image-frame">', content)
+        self.assertEqual(content.count('<turbo-frame id="image-frame">'), 1)
+
+    def test_image_detail_page_has_single_turbo_frame(self):
+        url = reverse("image_detail", args=(self.image.id,))
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode("utf-8")
+        self.assertEqual(content.count('<turbo-frame id="image-frame">'), 1)
