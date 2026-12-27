@@ -3,7 +3,8 @@ import os
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "mysite.mysite.settings")
 
 from django.contrib.auth.models import User
-from django.test import Client, TestCase
+from django.core import mail
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
 from familytree.models import Branch, Family, Image, Person, Profile
@@ -137,6 +138,50 @@ class TestOtherViews(TestCase):
 
         response = self.client.get(reverse("user_metrics"))
         self.assertEqual(response.status_code, 200)
+
+
+@override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+class TestPersonEditEmail(TestCase):
+    def setUp(self):
+        branch = create_branch("BRANCH ONE")
+        self.user = User.objects.create_user("editor", "editor@example.com", "password")
+        self.person = Person.objects.create(first="Original", last="Person", display_name="Original Person")
+        profile = Profile.objects.create(user=self.user, person=self.person, guest_user=False)
+        profile.branches.add(branch)
+        self.client.force_login(self.user)
+        mail.outbox.clear()
+
+    def test_email_lists_changed_fields_with_before_and_after_values(self):
+        response = self.client.post(
+            reverse("edit_person", args=(self.person.id,)),
+            {
+                "first": "Updated",
+                "nickname": "",
+                "middle": "",
+                "last": "Person",
+                "maiden": "",
+                "birthdate": "",
+                "birthdate_note": "",
+                "birthplace": "",
+                "education": "",
+                "work": "",
+                "interests": "",
+                "current_location": "",
+                "notes1": "",
+                "notes2": "",
+                "notes3": "",
+                "deathdate": "1984-05-06",
+                "deathdate_note": "",
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(len(mail.outbox), 1)
+        message = mail.outbox[0].body
+        self.assertIn("First\n  Before: Original\n  After: Updated", message)
+        self.assertIn("Death date\n  Before: (blank)\n  After: May 6, 1984", message)
+        self.assertIn("Death date: May 6, 1984", message)
+        self.assertNotIn("Last\n  Before:", message)
 
 
 class TestMobileIndexBranchPicker(TestCase):
