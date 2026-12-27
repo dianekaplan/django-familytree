@@ -162,8 +162,14 @@ ASGI_APPLICATION = "mysite.asgi.application"
 REDIS_HOST = os.environ.get("REDIS_HOST", "127.0.0.1")
 REDIS_PORT = int(os.environ.get("REDIS_PORT", "6379"))
 REDIS_PASSWORD = os.environ.get("REDIS_PASSWORD", "")
+REDIS_URL = os.environ.get("REDIS_URL")
 
-if REDIS_PASSWORD:
+if REDIS_URL and ENV_ROLE in {"staging", "prod"} and REDIS_URL.startswith("rediss://"):
+    # Heroku Key-Value Store uses self-signed TLS certificates.
+    _redis_hosts = [{"address": REDIS_URL, "ssl_cert_reqs": None}]
+elif REDIS_URL:
+    _redis_hosts = [REDIS_URL]
+elif REDIS_PASSWORD:
     _redis_hosts = [f"redis://:{REDIS_PASSWORD}@{REDIS_HOST}:{REDIS_PORT}/0"]
 else:
     _redis_hosts = [(REDIS_HOST, REDIS_PORT)]
