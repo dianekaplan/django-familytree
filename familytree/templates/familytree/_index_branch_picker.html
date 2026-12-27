@@ -1,0 +1,8 @@
+<div class="index-branch-picker" hidden>
+    <label for="index-branch-picker">Choose a branch:</label>
+    <select id="index-branch-picker" class="form-control">
+        {% for branch in accessible_branches %}
+            <option value="{{ branch.id }}">{{ branch.display_name }}</option>
+        {% endfor %}
+    </select>
+</div>
