@@ -510,8 +510,17 @@ def edit_person(request, person_id):
 
     if request.method == "POST":
         if person_edit_form.is_valid():
+            person_changes = [
+                {
+                    "label": person_edit_form.fields[field_name].label,
+                    "old_value": person_edit_form.initial.get(field_name),
+                    "new_value": person_edit_form.cleaned_data[field_name],
+                }
+                for field_name in person_edit_form.changed_data
+            ]
+
             # send an email to the site admin
-            email_data = {"user": editing_user, "person": person}
+            email_data = {"user": editing_user, "person": person, "person_changes": person_changes}
             from_email = settings.DEFAULT_FROM_EMAIL
             recipient_list = [settings.ADMIN_EMAIL_ADDRESS]
             subject = render_to_string(template_name="familytree/email/person_edit_subject.txt")

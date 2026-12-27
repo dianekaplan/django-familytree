@@ -1,5 +1,16 @@
 {{user}} has updated a person: {{person}}
 
+Here are the fields that changed:
+{% if person_changes %}
+{% for change in person_changes %}
+{{ change.label }}
+  Before: {% firstof change.old_value "(blank)" %}
+  After: {% firstof change.new_value "(blank)" %}
+{% endfor %}
+{% else %}
+No field values changed.
+{% endif %}
+
 Here's a record of the values AFTER the update:
 First name: {{ person.first }}
 Nick name: {{ person.nickname }}
@@ -13,7 +24,7 @@ Education: {{ person.education }}
 Work: {{ person.work }}
 Interests: {{ person.interests }}
 Current location: {{ person.current_location }}
-Death date: {{ person.birthdate }}
+Death date: {{ person.deathdate }}
 Deathdate note: {{ person.deathdate_note }}
 Notes field 1: {{ person.notes1 }}
 Notes field 2: {{ person.notes2 }}

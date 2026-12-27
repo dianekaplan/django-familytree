@@ -31,3 +31,7 @@ class EditPersonForm(ModelForm):
             "deathdate",
             "deathdate_note",
         ]
+        labels = {
+            "deathdate": "Death date",
+            "deathdate_note": "Death date note",
+        }
