@@ -127,6 +127,9 @@ if ENV_ROLE == "prod":
     DB_PASSWORD = get_env_variable("DATABASE_PASSWORD")
     DB_OPTIONS = {"sslmode": "require"}
 
+if ENV_ROLE in {"staging", "prod"}:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
 ALLOWED_HOSTS = [
     "127.0.0.1",
     "localhost",
