@@ -145,13 +145,26 @@ class TestPersonEditEmail(TestCase):
     def setUp(self):
         branch = create_branch("BRANCH ONE")
         self.user = User.objects.create_user("editor", "editor@example.com", "password")
-        self.person = Person.objects.create(first="Original", last="Person", display_name="Original Person")
+        self.person = Person.objects.create(
+            first="Original",
+            last="Person",
+            display_name="Original Person",
+            birthdate_note="June, 1831",
+            notes1="  First line\nSecond line  ",
+        )
         profile = Profile.objects.create(user=self.user, person=self.person, guest_user=False)
         profile.branches.add(branch)
         self.client.force_login(self.user)
         mail.outbox.clear()
 
     def test_email_lists_changed_fields_with_before_and_after_values(self):
+        form_response = self.client.get(reverse("edit_person", args=(self.person.id,)))
+        self.assertContains(form_response, 'id="birthdate_note" name="birthdate_note"')
+        self.assertContains(
+            form_response,
+            '<textarea class="form-control" id="notes1" name="notes1" rows="3">  First line\nSecond line  </textarea>',
+        )
+
         response = self.client.post(
             reverse("edit_person", args=(self.person.id,)),
             {
@@ -161,13 +174,13 @@ class TestPersonEditEmail(TestCase):
                 "last": "Person",
                 "maiden": "",
                 "birthdate": "",
-                "birthdate_note": "",
+                "birthdate_note": "June, 1831",
                 "birthplace": "",
                 "education": "",
                 "work": "",
                 "interests": "",
                 "current_location": "",
-                "notes1": "",
+                "notes1": "  First line\nSecond line  ",
                 "notes2": "",
                 "notes3": "",
                 "deathdate": "1984-05-06",
@@ -177,11 +190,16 @@ class TestPersonEditEmail(TestCase):
 
         self.assertEqual(response.status_code, 302)
         self.assertEqual(len(mail.outbox), 1)
+        self.person.refresh_from_db()
+        self.assertEqual(self.person.birthdate_note, "June, 1831")
+        self.assertEqual(self.person.notes1, "  First line\nSecond line  ")
         message = mail.outbox[0].body
         self.assertIn("First\n  Before: Original\n  After: Updated", message)
         self.assertIn("Death date\n  Before: (blank)\n  After: May 6, 1984", message)
         self.assertIn("Death date: May 6, 1984", message)
         self.assertNotIn("Last\n  Before:", message)
+        self.assertNotIn("Birthdate note\n  Before:", message)
+        self.assertNotIn("Notes1\n  Before:", message)
 
 
 class TestMobileIndexBranchPicker(TestCase):

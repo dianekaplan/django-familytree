@@ -35,7 +35,7 @@
         <input type="date" class="form-control" value="{{ person.birthdate | date:'Y-m-d' }}"  id="birthdate" name="birthdate">
 
       <label class="col-form-label mt-4" for="birthdate_note">Birthdate note (if only month/year are known):</label>
-      <input type="text" class="form-control" value="{{ person.birthdate_note | default_if_none:''}}" id="birthdate_note" name="birthplace_note">
+      <input type="text" class="form-control" value="{{ person.birthdate_note | default_if_none:''}}" id="birthdate_note" name="birthdate_note">
 
       <label class="col-form-label mt-4" for="birthplace">Birthplace:</label>
       <input type="text" class="form-control" value="{{ person.birthplace | default_if_none:''}}" id="birthplace" name="birthplace">
@@ -60,13 +60,13 @@
       <input type="text" class="form-control" value="{{ person.deathdate_note | default_if_none:''}}" id="deathdate_note" name="deathdate_note">
 
       <label for="notes1" class="form-label mt-4">Notes field 1:</label>
-      <input class="form-control" value="{{ person.notes1 | default_if_none:'' }}" id="notes1" name="notes1" rows="3"></input>
+      <textarea class="form-control" id="notes1" name="notes1" rows="3">{{ person.notes1 | default_if_none:'' }}</textarea>
 
       <label for="notes2" class="form-label mt-4">Notes field 2:</label>
-      <input type="text" class="form-control" value="{{ person.notes2 | default_if_none:'' }}" id="notes2" name="notes2" rows="3"></input>
+      <textarea class="form-control" id="notes2" name="notes2" rows="3">{{ person.notes2 | default_if_none:'' }}</textarea>
 
       <label for="notes3" class="form-label mt-4">Notes field 3:</label>
-      <input type="text" class="form-control" value="{{ person.notes3 | default_if_none:''}}" id="notes3" name="notes3" rows="3"></>
+      <textarea class="form-control" id="notes3" name="notes3" rows="3">{{ person.notes3 | default_if_none:'' }}</textarea>
 
     </div>
     </fieldset>
