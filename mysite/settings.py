@@ -138,6 +138,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
 # Application definition
 
 INSTALLED_APPS = [
+    "daphne",
     "familytree.apps.FamilytreeConfig",
     "django.contrib.admin",
     "django.contrib.auth",
@@ -172,6 +173,10 @@ CHANNEL_LAYERS = {
         },
     }
 }
+
+if ENV_ROLE == "development":
+    CHANNEL_LAYERS = {"default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}}
+
 MIDDLEWARE = [
     "debug_toolbar.middleware.DebugToolbarMiddleware",
     "django.middleware.security.SecurityMiddleware",

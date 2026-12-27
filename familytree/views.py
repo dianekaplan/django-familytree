@@ -235,6 +235,7 @@ def family_index(request):
     family_list = Family.objects.order_by("display_name")
     accessible_branches = get_valid_branches(request)
     user_is_guest = Profile.objects.get(user=request.user).guest_user
+    show_mobile = request.user_agent.is_mobile or request.GET.get("show_mobile")
 
     existing_branches_list = get_existing_branches_list()
     branch_count = get_branch_count()
@@ -276,6 +277,7 @@ def family_index(request):
         "user_person": profile.person,
         "media_server": media_server,
         "branch_class": get_branch_class(len(accessible_branches), request),
+        "show_branch_picker": show_mobile and show_by_branch and len(accessible_branches) in (2, 4),
         "user_is_guest": user_is_guest,
         "newest_generation_for_guest": NEWEST_GENERATION_FOR_GUEST,
         "user": profile.user,
@@ -306,6 +308,7 @@ def person_index(request):
     accessible_branches = get_valid_branches(request)
     profile = get_display_profile(request).first()
     user_is_guest = profile.guest_user
+    show_mobile = request.user_agent.is_mobile or request.GET.get("show_mobile")
 
     existing_branches_list = get_existing_branches_list()
     branch_count = get_branch_count()
@@ -353,6 +356,7 @@ def person_index(request):
         "media_server": media_server,
         "user": profile.user,
         "branch_class": get_branch_class(len(accessible_branches), request),
+        "show_branch_picker": show_mobile and show_by_branch and len(accessible_branches) in (2, 4),
     }
     return render(request, "familytree/person_index.html", context)
 

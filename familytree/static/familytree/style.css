@@ -79,6 +79,11 @@ ul.no-indent {
   width: 90%;
 }
 
+.index-branch-picker {
+  clear: both;
+  margin: 15px;
+}
+
 .container {
   margin-right: auto;
   margin-left: auto;

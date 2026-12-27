@@ -139,6 +139,54 @@ class TestOtherViews(TestCase):
         self.assertEqual(response.status_code, 200)
 
 
+class TestMobileIndexBranchPicker(TestCase):
+    def setUp(self):
+        self.branches = [create_branch("BRANCH %s" % number) for number in range(1, 5)]
+        self.user = User.objects.create_user("john", "lennon@thebeatles.com", "johnpassword")
+        self.profile = Profile.objects.create(user=self.user, guest_user=False)
+        self.profile.branches.set(self.branches[:1])
+        self.client.force_login(self.user)
+        self.profile.branches.set(self.branches)
+
+        for branch in self.branches:
+            person = Person.objects.create(display_name="Person %s" % branch.id, reviewed=True, hidden=False)
+            person.branches.add(branch)
+            family = Family.objects.create(
+                display_name="Family %s" % branch.id,
+                reviewed=True,
+                show_on_branch_view=True,
+                branch_seq=3,
+            )
+            family.branches.add(branch)
+
+    def test_mobile_picker_shows_accessible_branches(self):
+        self.profile.branches.set(self.branches[:2])
+
+        for index_url in ("person_index", "family_index"):
+            response = self.client.get(reverse(index_url) + "?show_mobile=1")
+            self.assertEqual(response.status_code, 200)
+            self.assertContains(response, "Choose a branch:")
+            self.assertEqual(response.content.decode().count("<option value="), 2)
+            self.assertEqual(response.content.decode().count("data-index-branch="), 2)
+
+    def test_mobile_picker_supports_four_branches(self):
+        response = self.client.get(reverse("family_index") + "?show_mobile=1")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Choose a branch:")
+        self.assertEqual(response.content.decode().count("<option value="), 4)
+        self.assertEqual(response.content.decode().count("data-index-branch="), 4)
+
+    def test_desktop_index_keeps_all_columns_without_picker(self):
+        self.profile.branches.set(self.branches[:2])
+
+        response = self.client.get(reverse("person_index"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "Choose a branch:")
+        self.assertContains(response, "two_branch_display")
+
+
 class TestImageDetailWithImages(TestCase):
     def setUp(self):
         # basic user/profile setup

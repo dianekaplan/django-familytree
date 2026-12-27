@@ -1,6 +1,6 @@
 {% load familytree_extras %}
 
-<div style="float: left;" class="{{branch_class}} circled_section">
+<div id="index-branch-{{ branch_id }}" data-index-branch="{{ branch_id }}" style="float: left;" class="{{branch_class}} circled_section">
     <h2 align="center">The {{branch_name}} Family:</h2>
 
 {%  if list_type == "person" %}

@@ -1,5 +1,2 @@
-web: gunicorn mysite.wsgi
-
-
-# web: daphne mysite.asgi:application --port 8000 --bind 0.0.0.0 -v2
+web: daphne -b 0.0.0.0 -p $PORT mysite.asgi:application
 # worker: python manage.py runworker -v2
